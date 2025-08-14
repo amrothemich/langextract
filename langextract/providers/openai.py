@@ -43,6 +43,7 @@ class OpenAILanguageModel(inference.BaseLanguageModel):
   organization: str | None = None
   format_type: data.FormatType = data.FormatType.JSON
   temperature: float = 0.0
+  max_completion_tokens: int | None = None
   max_workers: int = 10
   _client: Any = dataclasses.field(default=None, repr=False, compare=False)
   _extra_kwargs: dict[str, Any] = dataclasses.field(
@@ -58,6 +59,7 @@ class OpenAILanguageModel(inference.BaseLanguageModel):
       format_type: data.FormatType = data.FormatType.JSON,
       temperature: float = 0.0,
       max_workers: int = 10,
+      max_completion_tokens = None,
       **kwargs,
   ) -> None:
     """Initialize the OpenAI language model.
@@ -90,6 +92,7 @@ class OpenAILanguageModel(inference.BaseLanguageModel):
     self.format_type = format_type
     self.temperature = temperature
     self.max_workers = max_workers
+    self.max_completion_tokens = max_completion_tokens
     self._extra_kwargs = kwargs or {}
 
     if not self.api_key:
@@ -129,11 +132,8 @@ class OpenAILanguageModel(inference.BaseLanguageModel):
               {'role': 'user', 'content': prompt},
           ],
           temperature=config.get('temperature', self.temperature),
-          max_tokens=config.get('max_output_tokens'),
-          top_p=config.get('top_p'),
-          n=1,
+          max_completion_tokens=config.get('max_completion_tokens', self.max_completion_tokens) or 20000,
       )
-
       # Extract the response text using the v1.x response format
       output_text = response.choices[0].message.content
 

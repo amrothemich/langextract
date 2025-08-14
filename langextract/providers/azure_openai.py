@@ -103,11 +103,19 @@ class AzureOpenAILanguageModel(OpenAILanguageModel):
         **kwargs,
     )
 
+    allowed_client_arg_names = {"http_client"}
+    # Filter out any unsupported kwargs
+    allowed_client_args = {
+        k: v for k, v in kwargs.items() if k in allowed_client_arg_names
+    }
+
+
     # Override client with Azure-specific client
     self._client = AzureOpenAI(
         api_key=api_key,
         api_version=self.api_version,
         azure_endpoint=self.azure_endpoint,
+        **allowed_client_args
     )
 
   # All other methods (infer, _process_single_prompt) are inherited from OpenAILanguageModel
